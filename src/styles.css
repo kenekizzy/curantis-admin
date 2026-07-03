@@ -1,1 +1,30 @@
-/* You can add global styles to this file, and also import other style files */
+@import "tailwindcss";
+
+@theme {
+  --color-brand-900: #1A5276;
+  --color-brand-600: #2E86C1;
+  --color-brand-100: #D6EAF8;
+
+  --color-admin: #C0392B;
+  --color-hw: #1A7A4A;
+  --color-hs: #7D3C98;
+  --color-client: #2E86C1;
+
+  --color-verified: #10b981;
+  --color-pending: #f59e0b;
+  --color-rejected: #ef4444;
+  --color-suspended: #6b7280;
+
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui;
+  --font-mono: 'JetBrains Mono', ui-monospace;
+
+  --radius-card: 0.75rem;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--font-sans);
+}
