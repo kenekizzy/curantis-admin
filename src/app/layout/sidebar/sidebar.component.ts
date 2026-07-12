@@ -10,8 +10,6 @@ interface ComingSoonNavItem {
 
 // Visual placeholders only — real links/badges land as each phase ships its feature store.
 const COMING_SOON_ITEMS: readonly ComingSoonNavItem[] = [
-  { label: 'Reviews', icon: '⭐' },
-  { label: 'Reports', icon: '🚨', badge: 3 },
   { label: 'Chat', icon: '💬' },
   { label: 'Analytics', icon: '📈' },
 ];
@@ -72,6 +70,20 @@ const COMING_SOON_ITEMS: readonly ComingSoonNavItem[] = [
           <span>💳</span> Payments
         </a>
       </ng-container>
+      <a
+        routerLink="/reviews"
+        routerLinkActive="bg-(--color-brand-100) text-(--color-brand-900)"
+        class="mx-2 flex items-center gap-2.5 rounded-md px-3 py-2 text-xs font-medium text-gray-300 hover:bg-(--color-surface-800)"
+      >
+        <span>⭐</span> Reviews
+      </a>
+      <a
+        routerLink="/reports"
+        routerLinkActive="bg-(--color-brand-100) text-(--color-brand-900)"
+        class="mx-2 flex items-center gap-2.5 rounded-md px-3 py-2 text-xs font-medium text-gray-300 hover:bg-(--color-surface-800)"
+      >
+        <span>🚨</span> Reports
+      </a>
 
       <div class="mx-2 mt-2 flex flex-col gap-0.5 border-t border-(--color-surface-700) pt-2">
         @for (item of comingSoonItems; track item.label) {
