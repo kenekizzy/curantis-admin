@@ -10,35 +10,35 @@ import { selectAuthState } from '../../../core/auth/auth.selectors';
   imports: [ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="flex h-screen items-center justify-center bg-gray-50">
+    <div class="flex h-screen items-center justify-center bg-(--color-surface-950)">
       <form
         [formGroup]="form"
         (ngSubmit)="submit()"
-        class="w-full max-w-sm rounded-(--radius-card) border border-gray-200 bg-white p-7 shadow-sm"
+        class="w-full max-w-sm rounded-(--radius-card) border border-(--color-surface-700) bg-(--color-surface-900) p-7 shadow-sm"
       >
-        <h1 class="mb-1 text-xl font-medium text-(--color-brand-600)">CareGiverNG Admin</h1>
+        <h1 class="mb-1 text-xl font-bold text-(--color-brand-900)">CareGiverNG Admin</h1>
         <p class="mb-5 text-xs text-gray-500">Sign in to the admin dashboard</p>
 
-        <label class="mb-1 block text-xs text-gray-500" for="email">Email</label>
+        <label class="mb-1 block text-xs text-gray-400" for="email">Email</label>
         <input
           id="email"
           formControlName="email"
           type="email"
           autocomplete="email"
-          class="mb-3 w-full rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-xs"
+          class="mb-3 w-full rounded-md border border-(--color-surface-600) bg-(--color-surface-800) px-2.5 py-1.5 text-xs text-gray-100"
         />
 
-        <label class="mb-1 block text-xs text-gray-500" for="password">Password</label>
+        <label class="mb-1 block text-xs text-gray-400" for="password">Password</label>
         <input
           id="password"
           formControlName="password"
           type="password"
           autocomplete="current-password"
-          class="mb-4 w-full rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-xs"
+          class="mb-4 w-full rounded-md border border-(--color-surface-600) bg-(--color-surface-800) px-2.5 py-1.5 text-xs text-gray-100"
         />
 
         @if (authState().error) {
-          <p class="mb-3 text-xs text-red-500">{{ authState().error }}</p>
+          <p class="mb-3 text-xs text-red-400">{{ authState().error }}</p>
         }
 
         <button
@@ -49,7 +49,7 @@ import { selectAuthState } from '../../../core/auth/auth.selectors';
           {{ authState().status === 'loading' ? 'Signing in...' : 'Sign in' }}
         </button>
 
-        <p class="mt-4 text-[11px] leading-relaxed text-gray-400">
+        <p class="mt-4 text-[11px] leading-relaxed text-gray-500">
           Test accounts (dummy, until the API is wired up): admin&#64;caregiverng.com / Admin123! (Super Admin),
           verification&#64;caregiverng.com / Verify123! (Verification Officer),
           support&#64;caregiverng.com / Support123! (Support Agent),

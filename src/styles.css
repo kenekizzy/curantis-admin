@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-900: #1A5276;
-  --color-brand-600: #2E86C1;
-  --color-brand-100: #D6EAF8;
+  --color-brand-900: #E4593F;
+  --color-brand-600: #EF7A5E;
+  --color-brand-100: #3A1712;
 
   --color-admin: #C0392B;
   --color-hw: #1A7A4A;
@@ -15,6 +15,12 @@
   --color-rejected: #ef4444;
   --color-suspended: #6b7280;
 
+  --color-surface-950: #0E1016;
+  --color-surface-900: #14161F;
+  --color-surface-800: #1B1E29;
+  --color-surface-700: #262A38;
+  --color-surface-600: #343947;
+
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui;
   --font-mono: 'JetBrains Mono', ui-monospace;
 
@@ -22,9 +28,30 @@
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 body {
   font-family: var(--font-sans);
+  background-color: var(--color-surface-950);
+  color: #E5E7EB;
 }
+
+/* Role/status pills — tinted background derived from the same token used for the text,
+   so --color-admin/hw/hs/client/verified/pending/rejected/suspended stay the single source
+   of truth instead of duplicating hex pairs per component. */
+.badge {
+  display: inline-block;
+  border-radius: 9999px;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+}
+
+.badge-admin { background: color-mix(in oklch, var(--color-admin) 20%, transparent); color: var(--color-admin); }
+.badge-hw    { background: color-mix(in oklch, var(--color-hw) 20%, transparent); color: var(--color-hw); }
+.badge-hs    { background: color-mix(in oklch, var(--color-hs) 20%, transparent); color: var(--color-hs); }
+.badge-client{ background: color-mix(in oklch, var(--color-client) 20%, transparent); color: var(--color-client); }
+
+.badge-pending  { background: color-mix(in oklch, var(--color-pending) 20%, transparent); color: var(--color-pending); }
+.badge-suspended{ background: color-mix(in oklch, var(--color-suspended) 20%, transparent); color: var(--color-suspended); }

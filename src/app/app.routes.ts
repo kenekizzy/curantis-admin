@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
+import { adminRoleGuard } from './core/auth/role.guard';
 
 export const routes: Routes = [
   {
@@ -21,7 +22,17 @@ export const routes: Routes = [
         path: 'dashboard',
         loadComponent: () => import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
       },
-      // Verification, bookings, payments, reviews, reports, chat, analytics
+      {
+        path: 'users',
+        canActivate: [adminRoleGuard(['SUPER_ADMIN'])],
+        loadChildren: () => import('./features/users/users.routes').then((m) => m.USERS_ROUTES),
+      },
+      {
+        path: 'verification',
+        canActivate: [adminRoleGuard(['SUPER_ADMIN', 'VERIFICATION_OFFICER'])],
+        loadChildren: () => import('./features/verification/verification.routes').then((m) => m.VERIFICATION_ROUTES),
+      },
+      // Bookings, payments, reviews, reports, chat, analytics
       // routes are added in their respective phases, each with adminRoleGuard as needed
     ],
   },
