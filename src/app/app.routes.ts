@@ -62,8 +62,12 @@ export const routes: Routes = [
         path: 'reports',
         loadChildren: () => import('./features/reports/reports.routes').then((m) => m.REPORTS_ROUTES),
       },
-      // Chat, analytics
-      // routes are added in their respective phases, each with adminRoleGuard as needed
+      {
+        // Admins can join any support conversation regardless of booking status (backend's canAccess bypass).
+        path: 'chat',
+        loadChildren: () => import('./features/chat/chat.routes').then((m) => m.CHAT_ROUTES),
+      },
+      // Analytics route is added in its own phase, with adminRoleGuard as needed
     ],
   },
   { path: '**', redirectTo: 'dashboard' },

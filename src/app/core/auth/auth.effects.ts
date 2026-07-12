@@ -4,12 +4,14 @@ import { Router } from '@angular/router';
 import { catchError, exhaustMap, map, of, tap } from 'rxjs';
 import { AuthActions } from './auth.actions';
 import { AuthService } from './auth.service';
+import { SocketService } from '../socket/socket.service';
 
 @Injectable()
 export class AuthEffects {
   private actions$ = inject(Actions);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private socketService = inject(SocketService);
 
   login$ = createEffect(() =>
     this.actions$.pipe(
@@ -27,7 +29,10 @@ export class AuthEffects {
     () =>
       this.actions$.pipe(
         ofType(AuthActions.loginSuccess),
-        tap(() => this.router.navigate(['/dashboard'])),
+        tap(() => {
+          this.router.navigate(['/dashboard']);
+          this.socketService.connect();
+        }),
       ),
     { dispatch: false },
   );
@@ -64,7 +69,10 @@ export class AuthEffects {
     () =>
       this.actions$.pipe(
         ofType(AuthActions.logoutSuccess),
-        tap(() => this.router.navigate(['/login'])),
+        tap(() => {
+          this.socketService.disconnect();
+          this.router.navigate(['/login']);
+        }),
       ),
     { dispatch: false },
   );
