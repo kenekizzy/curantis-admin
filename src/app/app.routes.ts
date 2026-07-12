@@ -52,7 +52,17 @@ export const routes: Routes = [
         canActivate: [adminRoleGuard(['SUPER_ADMIN', 'FINANCE_OFFICER'])],
         loadChildren: () => import('./features/payments/payments.routes').then((m) => m.PAYMENTS_ROUTES),
       },
-      // Reviews, reports, chat, analytics
+      {
+        // Open to any admin, matching the API reference (no sub-role column at all for reviews/reports).
+        path: 'reviews',
+        loadChildren: () => import('./features/reviews/reviews.routes').then((m) => m.REVIEWS_ROUTES),
+      },
+      {
+        // Open to any admin — the safeguarding banner is visual emphasis only, not an access restriction.
+        path: 'reports',
+        loadChildren: () => import('./features/reports/reports.routes').then((m) => m.REPORTS_ROUTES),
+      },
+      // Chat, analytics
       // routes are added in their respective phases, each with adminRoleGuard as needed
     ],
   },
