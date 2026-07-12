@@ -32,7 +32,20 @@ export const routes: Routes = [
         canActivate: [adminRoleGuard(['SUPER_ADMIN', 'VERIFICATION_OFFICER'])],
         loadChildren: () => import('./features/verification/verification.routes').then((m) => m.VERIFICATION_ROUTES),
       },
-      // Bookings, payments, reviews, reports, chat, analytics
+      {
+        // Viewing the list/detail is open to any admin; the force-cancel action itself
+        // is gated with *hasRole inside BookingDetailComponent and enforced server-side.
+        path: 'bookings',
+        loadChildren: () => import('./features/bookings/bookings.routes').then((m) => m.BOOKINGS_ROUTES),
+      },
+      {
+        // Viewing the queue is open to any admin; only the resolve sub-route is
+        // role-gated (see disputes.routes.ts), matching the "Any admin" vs
+        // "SUPER_ADMIN, SUPPORT_AGENT" split in the API reference.
+        path: 'disputes',
+        loadChildren: () => import('./features/disputes/disputes.routes').then((m) => m.DISPUTES_ROUTES),
+      },
+      // Payments, reviews, reports, chat, analytics
       // routes are added in their respective phases, each with adminRoleGuard as needed
     ],
   },
