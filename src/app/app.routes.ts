@@ -45,7 +45,14 @@ export const routes: Routes = [
         path: 'disputes',
         loadChildren: () => import('./features/disputes/disputes.routes').then((m) => m.DISPUTES_ROUTES),
       },
-      // Payments, reviews, reports, chat, analytics
+      {
+        // Unlike Bookings/Disputes, every endpoint in this phase is finance-gated —
+        // the whole route redirects other sub-roles to /unauthorized, not just individual buttons.
+        path: 'payments',
+        canActivate: [adminRoleGuard(['SUPER_ADMIN', 'FINANCE_OFFICER'])],
+        loadChildren: () => import('./features/payments/payments.routes').then((m) => m.PAYMENTS_ROUTES),
+      },
+      // Reviews, reports, chat, analytics
       // routes are added in their respective phases, each with adminRoleGuard as needed
     ],
   },
