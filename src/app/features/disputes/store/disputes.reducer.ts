@@ -2,6 +2,7 @@ import { createReducer, on } from '@ngrx/store';
 import { DisputesActions } from './disputes.actions';
 import { initialDisputesState } from './disputes.state';
 
+// Tracks async status/error around loading the queue and resolving a dispute.
 export const disputesReducer = createReducer(
   initialDisputesState,
   on(DisputesActions.loadDisputes, (state) => ({ ...state, status: 'loading' as const, error: null })),

@@ -11,60 +11,72 @@ import { selectReportsList } from '../store/reports.selectors';
   imports: [FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (report(); as r) {
-      <div
-        class="max-w-lg rounded-(--radius-card) border bg-(--color-surface-800) p-4"
-        [class]="r.isSafeguarding ? 'border-red-700' : 'border-(--color-surface-700)'"
-      >
-        @if (r.isSafeguarding) {
-          <div class="mb-3 rounded-md bg-red-100 px-3 py-2 text-xs text-red-700">
-            Safeguarding category — requires Super Admin review
-          </div>
-        }
-
-        <dl class="mb-3 grid grid-cols-2 gap-y-2 text-xs">
-          <dt class="text-gray-500">Reporter</dt>
-          <dd class="text-gray-100">{{ r.reporterName }}</dd>
-          <dt class="text-gray-500">Accused</dt>
-          <dd class="text-gray-100">{{ r.accusedName }}</dd>
-          <dt class="text-gray-500">Category</dt>
-          <dd class="text-gray-100">{{ r.category }}</dd>
-        </dl>
-
-        <p class="mb-3 text-xs text-gray-300">{{ r.description }}</p>
-
-        @if (r.imageUrls.length) {
-          <div class="mb-3 flex gap-1.5">
-            @for (url of r.imageUrls; track url) {
-              <img [src]="url" alt="Evidence image submitted with the report" class="h-16 w-16 rounded-md object-cover" />
-            }
-          </div>
-        }
-
-        <label class="mb-1 block text-xs text-gray-500">Outcome notes</label>
-        <textarea
-          [(ngModel)]="outcome"
-          rows="2"
-          class="mb-2 w-full rounded-md border border-(--color-surface-600) bg-(--color-surface-900) p-2 text-xs text-gray-100"
-        ></textarea>
-
-        <label class="mb-1 block text-xs text-gray-500">Status</label>
-        <select
-          [(ngModel)]="status"
-          class="mb-3 w-full rounded-md border border-(--color-surface-600) bg-(--color-surface-900) px-2.5 py-1.5 text-xs text-gray-100"
+    <div class="fade-in max-w-xl">
+      @if (report(); as r) {
+        <div
+          class="surface-card rounded-xl p-5"
+          [style.border-color]="r.isSafeguarding ? 'color-mix(in srgb, var(--error) 55%, transparent)' : null"
         >
-          <option value="UNDER_REVIEW">Under review</option>
-          <option value="RESOLVED">Resolved</option>
-          <option value="ESCALATED">Escalated</option>
-        </select>
+          @if (r.isSafeguarding) {
+            <div class="badge-error mb-4 rounded-lg px-3.5 py-2.5 text-xs font-medium">
+              Safeguarding category — requires Super Admin review
+            </div>
+          }
 
-        <button (click)="submit(r.id)" class="w-full rounded-md bg-(--color-brand-600) py-1.5 text-xs font-medium text-white">
-          Update report
-        </button>
-      </div>
-    } @else {
-      <p class="text-xs text-gray-500">Report not found.</p>
-    }
+          <dl class="mb-4 grid grid-cols-2 gap-y-2.5 border-b border-[var(--card-border)] pb-4 text-xs">
+            <dt class="text-[var(--muted-foreground)]">Reporter</dt>
+            <dd class="font-medium text-[var(--foreground)]">{{ r.reporterName }}</dd>
+            <dt class="text-[var(--muted-foreground)]">Accused</dt>
+            <dd class="font-medium text-[var(--foreground)]">{{ r.accusedName }}</dd>
+            <dt class="text-[var(--muted-foreground)]">Category</dt>
+            <dd class="font-medium text-[var(--foreground)]">{{ r.category }}</dd>
+          </dl>
+
+          <p class="surface-subtle mb-4 rounded-lg p-3.5 text-xs leading-relaxed text-[var(--foreground)]">
+            {{ r.description }}
+          </p>
+
+          @if (r.imageUrls.length) {
+            <div class="mb-4 flex flex-wrap gap-2">
+              @for (url of r.imageUrls; track url) {
+                <img
+                  [src]="url"
+                  alt="Evidence image submitted with the report"
+                  class="h-16 w-16 rounded-lg border border-[var(--border)] object-cover"
+                />
+              }
+            </div>
+          }
+
+          <label class="mb-1.5 block text-xs font-medium text-[var(--muted-foreground)]">Outcome notes</label>
+          <textarea
+            [(ngModel)]="outcome"
+            rows="2"
+            class="input-field mb-3 w-full rounded-lg p-2.5 text-xs"
+          ></textarea>
+
+          <label class="mb-1.5 block text-xs font-medium text-[var(--muted-foreground)]">Status</label>
+          <select
+            [(ngModel)]="status"
+            class="input-field mb-4 w-full rounded-lg px-3 py-2 text-xs"
+          >
+            <option value="UNDER_REVIEW">Under review</option>
+            <option value="RESOLVED">Resolved</option>
+            <option value="ESCALATED">Escalated</option>
+          </select>
+
+          <button
+            type="button"
+            (click)="submit(r.id)"
+            class="btn-primary focus-ring w-full rounded-lg py-2 text-xs font-semibold"
+          >
+            Update report
+          </button>
+        </div>
+      } @else {
+        <p class="text-xs text-[var(--muted-foreground)]">Report not found.</p>
+      }
+    </div>
   `,
 })
 export class ReportDetailComponent implements OnInit {

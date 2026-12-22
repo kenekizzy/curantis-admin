@@ -3,6 +3,8 @@ import { ReviewsActions } from './reviews.actions';
 import { initialReviewsState } from './reviews.state';
 
 export const reviewsReducer = createReducer(
+  // setStatusFilter is a plain state patch below — the actual refetch it
+  // triggers happens in loadReviews$, not here.
   initialReviewsState,
   on(ReviewsActions.loadReviews, (state) => ({ ...state, status: 'loading' as const, error: null })),
   on(ReviewsActions.loadReviewsSuccess, (state, { items }) => ({ ...state, items, status: 'success' as const })),

@@ -2,6 +2,7 @@ import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { ResolutionDecision } from '../services/disputes.models';
 import { Dispute } from './disputes.state';
 
+// Loading the open-dispute queue and resolving one dispute by its bookingId.
 export const DisputesActions = createActionGroup({
   source: 'Disputes',
   events: {

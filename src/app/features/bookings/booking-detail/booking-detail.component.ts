@@ -15,63 +15,78 @@ const TERMINAL_STATUSES = new Set(['CANCELLED', 'COMPLETED']);
   imports: [DatePipe, DecimalPipe, ConfirmDialogComponent, HasRoleDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (booking(); as b) {
-      <div class="max-w-lg rounded-(--radius-card) border border-(--color-surface-700) bg-(--color-surface-800) p-4">
-        <h2 class="mb-2 text-xs font-semibold text-gray-300">Booking details</h2>
-        <dl class="grid grid-cols-2 gap-y-2 text-xs">
-          <dt class="text-gray-500">Client</dt>
-          <dd class="text-gray-100">{{ b.clientName }}</dd>
-          <dt class="text-gray-500">Worker</dt>
-          <dd class="text-gray-100">{{ b.workerName }}</dd>
-          <dt class="text-gray-500">Service</dt>
-          <dd class="text-gray-100">{{ b.categoryName }}</dd>
-          <dt class="text-gray-500">Status</dt>
-          <dd class="text-gray-100">{{ b.status }}</dd>
-          <dt class="text-gray-500">Scheduled</dt>
-          <dd class="text-gray-100">{{ b.scheduledStart | date: 'd MMM y, HH:mm' }}</dd>
-          <dt class="text-gray-500">Amount</dt>
-          <dd class="text-gray-100">₦{{ +b.totalAmountKobo / 100 | number }}</dd>
-        </dl>
+    <div class="fade-in max-w-xl space-y-5">
+      @if (booking(); as b) {
+        <div class="surface-card rounded-xl p-5">
+          <h2 class="mb-4 border-b border-[var(--card-border)] pb-3 text-sm font-semibold text-[var(--foreground)]">
+            Booking details
+          </h2>
+          <dl class="grid grid-cols-2 gap-y-2.5 text-xs">
+            <dt class="text-[var(--muted-foreground)]">Client</dt>
+            <dd class="font-medium text-[var(--foreground)]">{{ b.clientName }}</dd>
+            <dt class="text-[var(--muted-foreground)]">Worker</dt>
+            <dd class="font-medium text-[var(--foreground)]">{{ b.workerName }}</dd>
+            <dt class="text-[var(--muted-foreground)]">Service</dt>
+            <dd class="text-[var(--foreground)]">{{ b.categoryName }}</dd>
+            <dt class="text-[var(--muted-foreground)]">Status</dt>
+            <dd><span class="badge badge-primary">{{ b.status }}</span></dd>
+            <dt class="text-[var(--muted-foreground)]">Scheduled</dt>
+            <dd class="text-[var(--foreground)]">{{ b.scheduledStart | date: 'd MMM y, HH:mm' }}</dd>
+            <dt class="text-[var(--muted-foreground)]">Amount</dt>
+            <dd class="font-semibold tabular-nums text-[var(--foreground)]">₦{{ +b.totalAmountKobo / 100 | number }}</dd>
+          </dl>
 
-        @if (!isTerminal(b.status)) {
-          <ng-container *hasRole="['SUPER_ADMIN', 'SUPPORT_AGENT']">
-            <div class="mt-4">
-              <button (click)="confirmCancel.set(true)" class="rounded-md bg-red-100 px-3 py-1.5 text-xs text-red-700">
-                Force cancel booking
-              </button>
-            </div>
-          </ng-container>
-        }
-      </div>
-
-      <div class="mt-4 max-w-lg rounded-(--radius-card) border border-(--color-surface-700) bg-(--color-surface-800) p-4">
-        <h2 class="mb-2 text-xs font-semibold text-gray-300">Audit trail</h2>
-        @if (logs().length === 0) {
-          <p class="text-xs text-gray-500">No events recorded.</p>
-        } @else {
-          <div class="flex flex-col">
-            @for (log of logs(); track log.createdAt) {
-              <div class="border-b border-(--color-surface-800) py-1.5 text-[11px] last:border-0">
-                <span class="text-gray-600">{{ log.createdAt | date: 'd MMM, HH:mm' }}</span>
-                · <span class="text-gray-400">{{ log.eventType }}</span>
+          @if (!isTerminal(b.status)) {
+            <ng-container *hasRole="['SUPER_ADMIN', 'SUPPORT_AGENT']">
+              <div class="mt-5 border-t border-[var(--card-border)] pt-4">
+                <button
+                  type="button"
+                  (click)="confirmCancel.set(true)"
+                  class="btn-danger focus-ring rounded-lg px-3.5 py-2 text-xs font-semibold"
+                >
+                  Force cancel booking
+                </button>
               </div>
-            }
-          </div>
-        }
-      </div>
+            </ng-container>
+          }
+        </div>
 
-      @if (confirmCancel()) {
-        <app-confirm-dialog
-          title="Force cancel this booking?"
-          description="This will apply the standard cancellation refund policy automatically. This cannot be undone."
-          [requireReason]="true"
-          (confirmed)="onCancelConfirmed(b.id, $event)"
-          (cancelled)="confirmCancel.set(false)"
-        />
+        <div class="surface-card rounded-xl p-5">
+          <h2 class="mb-4 border-b border-[var(--card-border)] pb-3 text-sm font-semibold text-[var(--foreground)]">
+            Audit trail
+          </h2>
+          @if (logs().length === 0) {
+            <p class="text-xs text-[var(--muted-foreground)]">No events recorded.</p>
+          } @else {
+            <ol class="space-y-3 border-l-2 border-[var(--border)] pl-4">
+              @for (log of logs(); track log.createdAt) {
+                <li class="relative text-xs">
+                  <span
+                    class="absolute -left-[23px] top-1 h-2.5 w-2.5 rounded-full border-2 border-[var(--card)] bg-[var(--primary)]"
+                  ></span>
+                  <div class="font-medium text-[var(--foreground)]">{{ log.eventType }}</div>
+                  <div class="font-mono text-[11px] text-[var(--muted-foreground)]">
+                    {{ log.createdAt | date: 'd MMM, HH:mm' }}
+                  </div>
+                </li>
+              }
+            </ol>
+          }
+        </div>
+
+        @if (confirmCancel()) {
+          <app-confirm-dialog
+            title="Force cancel this booking?"
+            description="This will apply the standard cancellation refund policy automatically. This cannot be undone."
+            [requireReason]="true"
+            (confirmed)="onCancelConfirmed(b.id, $event)"
+            (cancelled)="confirmCancel.set(false)"
+          />
+        }
+      } @else {
+        <p class="text-xs text-[var(--muted-foreground)]">Booking not found.</p>
       }
-    } @else {
-      <p class="text-xs text-gray-500">Booking not found.</p>
-    }
+    </div>
   `,
 })
 export class BookingDetailComponent implements OnInit {

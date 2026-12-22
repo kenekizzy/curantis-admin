@@ -4,6 +4,9 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ListConversationsResponse, UploadUrlResponse } from './chat.models';
 
+// The two HTTP calls chat needs. Message send/receive/typing/presence are
+// handled by SocketService instead — this service only covers the initial
+// conversation list and the presigned-upload handshake.
 @Injectable({ providedIn: 'root' })
 export class ChatService {
   private http = inject(HttpClient);

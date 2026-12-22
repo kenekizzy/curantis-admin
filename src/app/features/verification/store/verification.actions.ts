@@ -1,6 +1,8 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { VerificationSubmission } from './verification.state';
 
+// Loading the pending queue and recording an admin's decision on one submission —
+// `review` covers approve/reject/request_docs, all handled by one PATCH endpoint.
 export const VerificationActions = createActionGroup({
   source: 'Verification',
   events: {

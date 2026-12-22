@@ -1,3 +1,4 @@
+// One incident report filed by a client, worker, or student against another user.
 export interface AdminReport {
   id: string;
   reporterId: string;
@@ -12,6 +13,8 @@ export interface AdminReport {
   createdAt: string;
 }
 
+// The queue is unfiltered on the frontend — status filtering happens visually
+// in the queue component, not by narrowing what's fetched.
 export interface ReportsState {
   items: AdminReport[];
   status: 'idle' | 'loading' | 'success' | 'error';

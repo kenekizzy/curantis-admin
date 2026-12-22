@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { BookingDetailResponse, ForceCancelRequest, ListBookingsQuery, ListBookingsResponse } from './bookings.models';
 
+// HTTP calls for admin booking oversight (list/detail/force-cancel).
 @Injectable({ providedIn: 'root' })
 export class BookingsService {
   private http = inject(HttpClient);

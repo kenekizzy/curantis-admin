@@ -1,6 +1,10 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { ChatConversation, ChatMessage, PresenceStatus } from './chat.state';
 
+// 'Load Conversations*' is the only HTTP-backed trio here (see chat.effects.ts).
+// Everything else — Messages Loaded, Message Received, Typing/Presence,
+// Message Sent Optimistic/Acked — is dispatched directly by SocketService in
+// response to socket.io events, bypassing effects entirely.
 export const ChatActions = createActionGroup({
   source: 'AdminChat',
   events: {

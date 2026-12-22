@@ -1,6 +1,7 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { PaymentsState } from './payments.state';
 
+// Only registered while a route under /payments is active.
 export const selectPaymentsState = createFeatureSelector<PaymentsState>('payments');
 export const selectTransactionsList = createSelector(selectPaymentsState, (s) => s.transactions);
 export const selectPayoutsList = createSelector(selectPaymentsState, (s) => s.payouts);

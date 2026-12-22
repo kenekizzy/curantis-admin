@@ -1,6 +1,8 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { AdminTransaction, GmvSummary, PayoutQueueItem } from './payments.state';
 
+// Transactions, payouts, and refunds all share this one feature store since
+// they're all finance-gated views of the same underlying money movement.
 export const PaymentsActions = createActionGroup({
   source: 'Payments',
   events: {

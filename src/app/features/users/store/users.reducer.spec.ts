@@ -1,6 +1,6 @@
 import { UsersActions } from './users.actions';
 import { usersReducer } from './users.reducer';
-import { AdminUserRecord, initialUsersState } from './users.state';
+import { AdminUserDetail, AdminUserRecord, initialUsersState } from './users.state';
 
 const user: AdminUserRecord = {
   id: '1',
@@ -8,7 +8,34 @@ const user: AdminUserRecord = {
   phone: null,
   role: 'CLIENT',
   status: 'ACTIVE',
+  emailVerified: true,
+  phoneVerified: false,
   createdAt: '2026-01-01T00:00:00.000Z',
+  quickInfo: {
+    fullName: 'Ada Obi',
+    avatarUrl: null,
+    state: 'Lagos',
+    lga: 'Ikeja',
+    workerType: null,
+    verificationStatus: null,
+    hourlyRateKobo: null,
+    avgRating: null,
+    reviewCount: null,
+    isAvailable: null,
+    hasProfile: true,
+  },
+  pendingDocuments: {
+    totalCount: 0,
+    verifications: [],
+    credentials: [],
+  },
+};
+
+const userDetail: AdminUserDetail = {
+  ...user,
+  clientProfile: null,
+  workerProfile: null,
+  verifications: [],
 };
 
 describe('usersReducer', () => {
@@ -17,8 +44,8 @@ describe('usersReducer', () => {
     expect(state.status).toBe('loading');
   });
 
-  it('stores items and total on loadUsersSuccess', () => {
-    const state = usersReducer(initialUsersState, UsersActions.loadUsersSuccess({ items: [user], total: 1 }));
+  it('stores items and derives total from items.length on loadUsersSuccess', () => {
+    const state = usersReducer(initialUsersState, UsersActions.loadUsersSuccess({ items: [user] }));
     expect(state.status).toBe('success');
     expect(state.items).toEqual([user]);
     expect(state.pagination.total).toBe(1);
@@ -30,28 +57,34 @@ describe('usersReducer', () => {
     expect(state.error).toBe('boom');
   });
 
-  it('sets selected from the matching item on selectUser', () => {
-    const loaded = usersReducer(initialUsersState, UsersActions.loadUsersSuccess({ items: [user], total: 1 }));
-    const state = usersReducer(loaded, UsersActions.selectUser({ id: '1' }));
-    expect(state.selected).toEqual(user);
+  it('tracks detail loading, success, not_found, error, and clear states', () => {
+    const loading = usersReducer(initialUsersState, UsersActions.loadUserDetail({ id: '1' }));
+    expect(loading.detailStatus).toBe('loading');
+    expect(loading.selected).toBeNull();
+
+    const loaded = usersReducer(loading, UsersActions.loadUserDetailSuccess({ user: userDetail }));
+    expect(loaded.detailStatus).toBe('success');
+    expect(loaded.selected).toEqual(userDetail);
+
+    const notFound = usersReducer(
+      loaded,
+      UsersActions.loadUserDetailFailure({ error: 'Not found', notFound: true }),
+    );
+    expect(notFound.detailStatus).toBe('not_found');
+    expect(notFound.selected).toBeNull();
+
+    const cleared = usersReducer(loaded, UsersActions.clearSelectedUser());
+    expect(cleared.detailStatus).toBe('idle');
+    expect(cleared.selected).toBeNull();
   });
 
-  it('sets selected to null when selectUser does not match any item', () => {
-    const loaded = usersReducer(initialUsersState, UsersActions.loadUsersSuccess({ items: [user], total: 1 }));
-    const state = usersReducer(loaded, UsersActions.selectUser({ id: 'missing' }));
-    expect(state.selected).toBeNull();
-  });
-
-  it('merges filters and resets pagination to page 1 on setFilters', () => {
-    const paged = { ...initialUsersState, pagination: { ...initialUsersState.pagination, page: 3 } };
-    const state = usersReducer(paged, UsersActions.setFilters({ filters: { role: 'HW' } }));
-    expect(state.filters.role).toBe('HW');
-    expect(state.pagination.page).toBe(1);
-  });
-
-  it('updates the page on setPage', () => {
-    const state = usersReducer(initialUsersState, UsersActions.setPage({ page: 2 }));
-    expect(state.pagination.page).toBe(2);
+  it('merges role, status, and pendingReview filters and sets loading status on setFilters', () => {
+    const state = usersReducer(
+      initialUsersState,
+      UsersActions.setFilters({ filters: { role: 'HW', status: 'PENDING', pendingReview: true } }),
+    );
+    expect(state.filters).toEqual({ role: 'HW', status: 'PENDING', pendingReview: true });
+    expect(state.status).toBe('loading');
   });
 
   it('sets error status and message on updateStatusFailure', () => {

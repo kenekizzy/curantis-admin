@@ -2,6 +2,9 @@ import { createReducer, on } from '@ngrx/store';
 import { BookingsActions } from './bookings.actions';
 import { initialBookingsState } from './bookings.state';
 
+// Reducer for the Bookings feature slice: tracks async status/error around
+// list/detail loads, applies filter changes (resetting to page 1), and clears
+// loading state after a force-cancel — the list itself is refreshed via a follow-up effect, not patched here.
 export const bookingsReducer = createReducer(
   initialBookingsState,
   on(BookingsActions.loadBookings, (state) => ({ ...state, status: 'loading' as const, error: null })),

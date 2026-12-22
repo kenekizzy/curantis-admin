@@ -4,6 +4,7 @@ import { provideEffects } from '@ngrx/effects';
 import { reviewsReducer } from './store/reviews.reducer';
 import { ReviewsEffects } from './store/reviews.effects';
 
+// Lazy-loaded from app.routes.ts with no role guard — review moderation is open to any admin.
 export const REVIEWS_ROUTES: Routes = [
   {
     path: '',

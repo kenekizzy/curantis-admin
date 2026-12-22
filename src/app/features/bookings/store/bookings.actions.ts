@@ -1,6 +1,8 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { AdminBooking, BookingLogEntry, BookingsFilters } from './bookings.state';
 
+// Action catalogue for the Bookings feature: list/detail loading, filter changes,
+// and the admin-only "force cancel" override. Dispatched by components, handled in bookings.effects.ts.
 export const BookingsActions = createActionGroup({
   source: 'Bookings',
   events: {

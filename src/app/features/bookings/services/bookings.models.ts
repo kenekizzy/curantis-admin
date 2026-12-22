@@ -1,5 +1,6 @@
 import { AdminBooking, BookingLogEntry } from '../store/bookings.state';
 
+// Request/response DTOs for `/admin/bookings`.
 export interface ListBookingsQuery {
   status?: string;
   dateFrom?: string;

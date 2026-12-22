@@ -5,29 +5,44 @@ import { initialUsersState } from './users.state';
 export const usersReducer = createReducer(
   initialUsersState,
   on(UsersActions.loadUsers, (state) => ({ ...state, status: 'loading' as const, error: null })),
-  on(UsersActions.loadUsersSuccess, (state, { items, total }) => ({
+  on(UsersActions.loadUsersSuccess, (state, { items }) => ({
     ...state,
     items,
     status: 'success' as const,
-    pagination: { ...state.pagination, total },
+    pagination: { total: items.length },
   })),
   on(UsersActions.loadUsersFailure, (state, { error }) => ({ ...state, status: 'error' as const, error })),
-  on(UsersActions.selectUser, (state, { id }) => ({
+  on(UsersActions.loadUserDetail, (state, { id }) => ({
     ...state,
-    selected: state.items.find((u) => u.id === id) ?? null,
+    selected: state.selected?.id === id ? state.selected : null,
+    detailStatus: 'loading' as const,
+    detailError: null,
+  })),
+  on(UsersActions.loadUserDetailSuccess, (state, { user }) => ({
+    ...state,
+    selected: user,
+    detailStatus: 'success' as const,
+    detailError: null,
+  })),
+  on(UsersActions.loadUserDetailFailure, (state, { error, notFound }) => ({
+    ...state,
+    selected: null,
+    detailStatus: notFound ? ('not_found' as const) : ('error' as const),
+    detailError: error,
+  })),
+  on(UsersActions.clearSelectedUser, (state) => ({
+    ...state,
+    selected: null,
+    detailStatus: 'idle' as const,
+    detailError: null,
   })),
   on(UsersActions.setFilters, (state, { filters }) => ({
     ...state,
     filters: { ...state.filters, ...filters },
-    pagination: { ...state.pagination, page: 1 },
-  })),
-  on(UsersActions.setPage, (state, { page }) => ({
-    ...state,
-    pagination: { ...state.pagination, page },
+    status: 'loading' as const,
+    error: null,
   })),
   on(UsersActions.updateStatus, (state) => ({ ...state, status: 'loading' as const, error: null })),
-  // The item list itself is refreshed by the loadUsers() dispatched from updateStatusSuccess$,
-  // so this reducer only needs to clear the loading state, not patch items locally.
   on(UsersActions.updateStatusSuccess, (state) => ({ ...state, status: 'success' as const })),
   on(UsersActions.updateStatusFailure, (state, { error }) => ({ ...state, status: 'error' as const, error })),
 );

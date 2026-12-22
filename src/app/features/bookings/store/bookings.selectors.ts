@@ -1,6 +1,7 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { BookingsState } from './bookings.state';
 
+// Only registered while a route under /bookings is active.
 export const selectBookingsState = createFeatureSelector<BookingsState>('bookings');
 export const selectBookingsList = createSelector(selectBookingsState, (s) => s.items);
 export const selectSelectedBooking = createSelector(selectBookingsState, (s) => s.selected);

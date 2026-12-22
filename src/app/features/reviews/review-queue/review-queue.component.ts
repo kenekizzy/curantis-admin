@@ -9,70 +9,93 @@ import {
   selectReviewsStatusFilter,
 } from '../store/reviews.selectors';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { StateMessageComponent } from '../../../shared/components/state-message/state-message.component';
 
 @Component({
   selector: 'app-review-queue',
   standalone: true,
-  imports: [DatePipe, ConfirmDialogComponent],
+  imports: [DatePipe, ConfirmDialogComponent, StateMessageComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="mb-3 flex items-center justify-between">
-      <h1 class="text-base font-medium text-gray-100">Review moderation</h1>
-      <div class="flex gap-1.5 text-xs">
-        <button
-          (click)="setFilter('FLAGGED')"
-          class="rounded-md px-2.5 py-1"
-          [class]="statusFilter() === 'FLAGGED' ? 'bg-(--color-brand-600) text-white' : 'border border-(--color-surface-600) text-gray-300'"
-        >
-          Flagged
-        </button>
-        <button
-          (click)="setFilter('')"
-          class="rounded-md px-2.5 py-1"
-          [class]="statusFilter() === '' ? 'bg-(--color-brand-600) text-white' : 'border border-(--color-surface-600) text-gray-300'"
-        >
-          All
-        </button>
+    <div class="fade-in space-y-5">
+      <div class="surface-card flex flex-wrap items-center justify-between gap-3 rounded-xl p-4">
+        <h1 class="text-sm font-semibold text-[var(--foreground)]">Moderation Queue</h1>
+        <div class="flex gap-1.5 text-xs">
+          <button
+            type="button"
+            (click)="setFilter('FLAGGED')"
+            class="focus-ring rounded-lg px-3 py-1.5 font-medium"
+            [class]="statusFilter() === 'FLAGGED' ? 'btn-primary' : 'btn-secondary'"
+          >
+            Flagged
+          </button>
+          <button
+            type="button"
+            (click)="setFilter('')"
+            class="focus-ring rounded-lg px-3 py-1.5 font-medium"
+            [class]="statusFilter() === '' ? 'btn-primary' : 'btn-secondary'"
+          >
+            All
+          </button>
+        </div>
       </div>
-    </div>
 
-    @if (status() === 'loading') {
-      <p class="text-xs text-gray-500">Loading...</p>
-    } @else if (status() === 'error') {
-      <p class="text-xs text-red-400">{{ error() }}</p>
-    } @else if (reviews().length === 0) {
-      <p class="text-xs text-gray-500">No reviews found.</p>
-    } @else {
-      <div class="flex flex-col gap-2">
-        @for (review of reviews(); track review.id) {
-          <div class="rounded-(--radius-card) border border-(--color-surface-700) bg-(--color-surface-800) p-3">
-            <div class="flex items-center justify-between text-xs">
-              <span class="text-gray-100">{{ review.clientName }} → {{ review.workerName }}</span>
-              <span class="text-amber-400">{{ stars(review.rating) }}</span>
-            </div>
-            @if (review.body) {
-              <p class="mt-1 text-[11px] text-gray-400">{{ review.body }}</p>
-            }
-            <div class="mt-2 flex items-center justify-between">
-              <span class="text-[10px] text-gray-600">{{ review.createdAt | date: 'd MMM' }}</span>
-              @if (review.status !== 'REMOVED') {
-                <button (click)="removeTarget.set(review.id)" class="text-[10px] text-red-400">Remove</button>
+      @if (status() === 'loading') {
+        <p class="text-xs text-[var(--muted-foreground)]">Loading...</p>
+      } @else if (status() === 'error') {
+        <app-state-message
+          variant="error"
+          title="Couldn't load reviews"
+          message="The request failed unexpectedly. Check your connection and try again."
+          [detail]="error()"
+          (retry)="reload()"
+        />
+      } @else if (reviews().length === 0) {
+        <app-state-message
+          variant="empty"
+          title="No reviews found"
+          [message]="statusFilter() === 'FLAGGED' ? 'Nothing flagged for moderation right now.' : 'No reviews match this filter.'"
+        />
+      } @else {
+        <div class="space-y-3">
+          @for (review of reviews(); track review.id) {
+            <div class="surface-card rounded-xl p-4">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-semibold text-[var(--foreground)]">
+                  {{ review.clientName }} → {{ review.workerName }}
+                </span>
+                <span class="font-medium text-[var(--warning)]">{{ stars(review.rating) }}</span>
+              </div>
+              @if (review.body) {
+                <p class="mt-2 text-xs leading-relaxed text-[var(--muted-foreground)]">{{ review.body }}</p>
               }
+              <div class="mt-3 flex items-center justify-between border-t border-[var(--card-border)] pt-2.5">
+                <span class="font-mono text-[11px] text-[var(--muted-foreground)]">{{ review.createdAt | date: 'd MMM' }}</span>
+                @if (review.status !== 'REMOVED') {
+                  <button
+                    type="button"
+                    (click)="removeTarget.set(review.id)"
+                    class="btn-danger focus-ring rounded-md px-2.5 py-1 text-xs font-medium"
+                  >
+                    Remove
+                  </button>
+                }
+              </div>
             </div>
-          </div>
-        }
-      </div>
-    }
+          }
+        </div>
+      }
 
-    @if (removeTarget()) {
-      <app-confirm-dialog
-        title="Remove this review?"
-        description="The review will be archived, not permanently deleted, and the worker's rating average will be recalculated."
-        [requireReason]="true"
-        (confirmed)="onRemoveConfirmed($event)"
-        (cancelled)="removeTarget.set(null)"
-      />
-    }
+      @if (removeTarget()) {
+        <app-confirm-dialog
+          title="Remove this review?"
+          description="The review will be archived, not permanently deleted, and the worker's rating average will be recalculated."
+          [requireReason]="true"
+          (confirmed)="onRemoveConfirmed($event)"
+          (cancelled)="removeTarget.set(null)"
+        />
+      }
+    </div>
   `,
 })
 export class ReviewQueueComponent implements OnInit {
@@ -85,6 +108,10 @@ export class ReviewQueueComponent implements OnInit {
   removeTarget = signal<string | null>(null);
 
   ngOnInit(): void {
+    this.store.dispatch(ReviewsActions.loadReviews());
+  }
+
+  reload(): void {
     this.store.dispatch(ReviewsActions.loadReviews());
   }
 

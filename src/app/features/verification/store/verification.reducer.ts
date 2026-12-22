@@ -2,6 +2,8 @@ import { createReducer, on } from '@ngrx/store';
 import { VerificationActions } from './verification.actions';
 import { initialVerificationState } from './verification.state';
 
+// selectSubmission finds its target by id inside the already-loaded queue —
+// there's no separate "load one submission" round trip.
 export const verificationReducer = createReducer(
   initialVerificationState,
   on(VerificationActions.loadQueue, (state) => ({ ...state, status: 'loading' as const, error: null })),

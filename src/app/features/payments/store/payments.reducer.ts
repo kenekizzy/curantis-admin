@@ -2,6 +2,9 @@ import { createReducer, on } from '@ngrx/store';
 import { PaymentsActions } from './payments.actions';
 import { initialPaymentsState } from './payments.state';
 
+// Tracks async status/error across all four Payments sub-flows (transactions,
+// payouts, hold/release, refunds) — they share one `status`/`error` pair since
+// only one of these actions is ever in flight from a given screen at a time.
 export const paymentsReducer = createReducer(
   initialPaymentsState,
   on(PaymentsActions.loadTransactions, (state) => ({ ...state, status: 'loading' as const, error: null })),

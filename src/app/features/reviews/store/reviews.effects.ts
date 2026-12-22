@@ -14,6 +14,9 @@ export class ReviewsEffects {
   private store = inject(Store);
   private toast = inject(ToastService);
 
+  // Combined fetch effect, same pattern as UsersEffects/BookingsEffects:
+  // triggered by loadReviews OR setStatusFilter (the Flagged/All tab toggle),
+  // always reading the CURRENT filter from the store rather than the action.
   loadReviews$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ReviewsActions.loadReviews, ReviewsActions.setStatusFilter),

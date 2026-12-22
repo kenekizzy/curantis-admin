@@ -5,6 +5,10 @@ import { PaymentsActions } from './payments.actions';
 import { PaymentsService } from '../services/payments.service';
 import { ToastService } from '../../../core/services/toast.service';
 
+// Every load/mutate effect here has its own catchError — a fix over an earlier
+// draft that only caught errors on issueRefund$, which would have let an HTTP
+// error on any other effect silently kill that effect's stream for the rest of
+// the session (every other feature store in this app follows this same rule).
 @Injectable()
 export class PaymentsEffects {
   private actions$ = inject(Actions);

@@ -2,6 +2,8 @@ import { createReducer, on } from '@ngrx/store';
 import { AuthActions } from './auth.actions';
 import { initialAuthState } from './auth.state';
 
+// Login sets status to 'authenticated' on success; a failed refresh or an explicit
+// logout both reset the whole state back to initialAuthState (fully logged out).
 export const authReducer = createReducer(
   initialAuthState,
   on(AuthActions.login, (state) => ({ ...state, status: 'loading' as const, error: null })),

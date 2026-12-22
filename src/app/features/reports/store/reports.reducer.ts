@@ -2,6 +2,9 @@ import { createReducer, on } from '@ngrx/store';
 import { ReportsActions } from './reports.actions';
 import { initialReportsState } from './reports.state';
 
+// Load + update report status/outcome. Same "refetch after mutation" pattern
+// as Verification/Disputes: updateReportSuccess$ (in reports.effects.ts)
+// dispatches loadReports() rather than patching the item locally.
 export const reportsReducer = createReducer(
   initialReportsState,
   on(ReportsActions.loadReports, (state) => ({ ...state, status: 'loading' as const, error: null })),

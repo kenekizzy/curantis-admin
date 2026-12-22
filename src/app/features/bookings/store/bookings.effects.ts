@@ -14,6 +14,9 @@ export class BookingsEffects {
   private store = inject(Store);
   private toast = inject(ToastService);
 
+  // Combined fetch effect (same pattern as UsersEffects.loadUsers$): triggered
+  // by either loadBookings or setFilters, always reading the CURRENT
+  // filters/pagination from the store rather than the action payload.
   loadBookings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(BookingsActions.loadBookings, BookingsActions.setFilters),
@@ -27,6 +30,7 @@ export class BookingsEffects {
     ),
   );
 
+  // Loads one booking plus its audit-trail logs for BookingDetailComponent.
   loadDetail$ = createEffect(() =>
     this.actions$.pipe(
       ofType(BookingsActions.loadBookingDetail),
@@ -39,6 +43,7 @@ export class BookingsEffects {
     ),
   );
 
+  // The SUPER_ADMIN/SUPPORT_AGENT-only override from BookingDetailComponent.
   forceCancel$ = createEffect(() =>
     this.actions$.pipe(
       ofType(BookingsActions.forceCancel),

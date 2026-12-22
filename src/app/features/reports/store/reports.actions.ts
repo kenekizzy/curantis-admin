@@ -1,6 +1,7 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { AdminReport } from './reports.state';
 
+// Loading the report queue and updating one report's status/outcome.
 export const ReportsActions = createActionGroup({
   source: 'AdminReports',
   events: {

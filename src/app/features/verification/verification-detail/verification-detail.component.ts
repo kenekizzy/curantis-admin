@@ -11,52 +11,68 @@ import { selectVerificationQueue } from '../store/verification.selectors';
   imports: [FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (submission(); as s) {
-      <div class="max-w-xl rounded-(--radius-card) border border-(--color-surface-700) bg-(--color-surface-800) p-4">
-        <h1 class="mb-3 text-sm font-medium text-gray-100">{{ s.workerName }} ({{ s.workerType }})</h1>
-
-        <h2 class="mb-2 text-xs font-semibold text-gray-300">Identity documents</h2>
-        <div class="mb-4 grid grid-cols-2 gap-2">
-          <div class="rounded-md border border-(--color-surface-700) bg-(--color-surface-900) p-5 text-center">
-            <img [src]="s.idDocUrl" alt="Submitted government ID document" class="mx-auto max-h-40" />
-            <p class="mt-2 text-[10px] text-gray-500">National ID</p>
+    <div class="fade-in max-w-2xl">
+      @if (submission(); as s) {
+        <div class="surface-card rounded-xl p-5">
+          <div class="mb-4 flex items-center justify-between border-b border-[var(--card-border)] pb-3">
+            <div>
+              <h1 class="text-base font-semibold text-[var(--foreground)]">{{ s.workerName }}</h1>
+              <p class="text-xs text-[var(--muted-foreground)]">Side-by-side identity &amp; biometric review</p>
+            </div>
+            <span class="badge badge-primary font-mono">{{ s.workerType }}</span>
           </div>
-          <div class="rounded-md border border-(--color-surface-700) bg-(--color-surface-900) p-5 text-center">
-            <img [src]="s.selfieUrl" alt="Submitted live selfie photo" class="mx-auto max-h-40" />
-            <p class="mt-2 text-[10px] text-gray-500">Live selfie</p>
+
+          <h2 class="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+            Identity documents
+          </h2>
+          <div class="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="doc-canvas rounded-xl p-4 text-center">
+              <img [src]="s.idDocUrl" alt="Submitted government ID document" class="mx-auto max-h-48 rounded-lg" />
+              <p class="mt-2.5 text-xs font-medium text-[var(--muted-foreground)]">National ID</p>
+            </div>
+            <div class="doc-canvas rounded-xl p-4 text-center">
+              <img [src]="s.selfieUrl" alt="Submitted live selfie photo" class="mx-auto max-h-48 rounded-lg" />
+              <p class="mt-2.5 text-xs font-medium text-[var(--muted-foreground)]">Live selfie</p>
+            </div>
+          </div>
+
+          <h2 class="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Decision</h2>
+          <textarea
+            [(ngModel)]="note"
+            placeholder="Admin note (required to reject)"
+            class="input-field mb-4 w-full rounded-lg p-2.5 text-xs"
+            rows="2"
+          ></textarea>
+
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <button
+              type="button"
+              (click)="decide(s.id, 'approve')"
+              class="btn-primary focus-ring rounded-lg py-2 text-xs font-semibold"
+            >
+              Approve &amp; Verify
+            </button>
+            <button
+              type="button"
+              (click)="decide(s.id, 'reject')"
+              [disabled]="!note().trim()"
+              class="btn-danger focus-ring rounded-lg py-2 text-xs font-semibold"
+            >
+              Reject
+            </button>
+            <button
+              type="button"
+              (click)="decide(s.id, 'request_docs')"
+              class="btn-secondary focus-ring rounded-lg py-2 text-xs font-medium"
+            >
+              Request docs
+            </button>
           </div>
         </div>
-
-        <h2 class="mb-2 text-xs font-semibold text-gray-300">Decision</h2>
-        <textarea
-          [(ngModel)]="note"
-          placeholder="Admin note (required to reject)"
-          class="mb-3 w-full rounded-md border border-(--color-surface-600) bg-(--color-surface-900) p-2 text-xs text-gray-100"
-          rows="2"
-        ></textarea>
-
-        <div class="grid grid-cols-3 gap-1.5">
-          <button (click)="decide(s.id, 'approve')" class="rounded-md bg-green-100 py-1.5 text-xs text-green-700">
-            Approve
-          </button>
-          <button
-            (click)="decide(s.id, 'reject')"
-            [disabled]="!note().trim()"
-            class="rounded-md bg-red-100 py-1.5 text-xs text-red-700 disabled:opacity-40"
-          >
-            Reject
-          </button>
-          <button
-            (click)="decide(s.id, 'request_docs')"
-            class="rounded-md border border-(--color-surface-600) py-1.5 text-xs text-gray-400 hover:bg-(--color-surface-700)"
-          >
-            Request docs
-          </button>
-        </div>
-      </div>
-    } @else {
-      <p class="text-xs text-gray-500">Submission not found.</p>
-    }
+      } @else {
+        <p class="text-xs text-[var(--muted-foreground)]">Submission not found.</p>
+      }
+    </div>
   `,
 })
 export class VerificationDetailComponent implements OnInit {

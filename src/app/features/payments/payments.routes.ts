@@ -4,6 +4,9 @@ import { provideEffects } from '@ngrx/effects';
 import { paymentsReducer } from './store/payments.reducer';
 import { PaymentsEffects } from './store/payments.effects';
 
+// Lazy-loaded route tree for the Payments feature (Finance Officer / Super Admin gated
+// upstream in app.routes.ts). Registers the feature's NgRx state/effects once for all
+// three child views: transactions, payouts, and the refund form.
 export const PAYMENTS_ROUTES: Routes = [
   {
     path: '',

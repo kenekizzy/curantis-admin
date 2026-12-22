@@ -2,6 +2,9 @@ import { createReducer, on } from '@ngrx/store';
 import { ChatActions } from './chat.actions';
 import { initialChatState } from './chat.state';
 
+// Most of this reducer responds to socket-driven actions (messageReceived,
+// typingStarted/Stopped, presenceUpdated) rather than HTTP effects — see
+// SocketService for where those get dispatched.
 export const chatReducer = createReducer(
   initialChatState,
   on(ChatActions.loadConversations, (state) => ({ ...state, status: 'loading' as const, error: null })),
@@ -23,6 +26,8 @@ export const chatReducer = createReducer(
       [message.conversationId]: [...(state.messages[message.conversationId] ?? []), message],
     },
   })),
+  // Appends a local-only message stamped with the client-generated tempId and
+  // status 'sending', shown immediately before the server has acked it.
   on(ChatActions.messageSentOptimistic, (state, { tempId, message }) => ({
     ...state,
     messages: {
@@ -33,6 +38,8 @@ export const chatReducer = createReducer(
       ],
     },
   })),
+  // Finds the optimistic entry by tempId (searching all conversations since the
+  // ack doesn't carry a conversationId) and swaps in the server-assigned id/timestamp.
   on(ChatActions.messageAcked, (state, { tempId, messageId, sentAt }) => {
     const updated = { ...state.messages };
     for (const [convId, msgs] of Object.entries(updated)) {

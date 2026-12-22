@@ -4,6 +4,8 @@ import { provideEffects } from '@ngrx/effects';
 import { bookingsReducer } from './store/bookings.reducer';
 import { BookingsEffects } from './store/bookings.effects';
 
+// Lazy-loaded from app.routes.ts with no role guard — viewing bookings is open
+// to any admin; only the force-cancel button inside the detail page is role-gated.
 export const BOOKINGS_ROUTES: Routes = [
   {
     path: '',

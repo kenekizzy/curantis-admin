@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ListReportsResponse, UpdateReportRequest } from './reports.models';
 
+// HTTP calls for the incident report queue.
 @Injectable({ providedIn: 'root' })
 export class ReportsService {
   private http = inject(HttpClient);

@@ -11,6 +11,7 @@ export class ReportsEffects {
   private reportsService = inject(ReportsService);
   private toast = inject(ToastService);
 
+  // Fetches the full report queue; the queue component filters by status client-side.
   loadReports$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ReportsActions.loadReports),
@@ -23,6 +24,7 @@ export class ReportsEffects {
     ),
   );
 
+  // Sets status (and optional outcome note) on a single report.
   updateReport$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ReportsActions.updateReport),
@@ -35,6 +37,8 @@ export class ReportsEffects {
     ),
   );
 
+  // Refetch-after-mutation: toast, then reload the whole queue rather than
+  // patching the updated report in place.
   updateSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ReportsActions.updateReportSuccess),
@@ -43,6 +47,7 @@ export class ReportsEffects {
     ),
   );
 
+  // Non-dispatching: just surfaces the error as a toast.
   updateFailure$ = createEffect(
     () =>
       this.actions$.pipe(

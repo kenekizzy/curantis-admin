@@ -25,6 +25,8 @@ export class DisputesEffects {
     ),
   );
 
+  // Submits a resolution decision (full/partial refund, release, or escalate)
+  // for the dispute tied to `bookingId`.
   resolve$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DisputesActions.resolve),
@@ -37,6 +39,8 @@ export class DisputesEffects {
     ),
   );
 
+  // Navigates back to the queue and refetches it (rather than removing the
+  // resolved item locally) so it reflects the backend's actual current state.
   resolveSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DisputesActions.resolveSuccess),

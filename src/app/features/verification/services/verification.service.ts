@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ListVerificationQueueResponse, ReviewVerificationRequest } from './verification.models';
 
+// HTTP calls for the identity/credential verification queue.
 @Injectable({ providedIn: 'root' })
 export class VerificationService {
   private http = inject(HttpClient);

@@ -4,52 +4,77 @@ import { Store } from '@ngrx/store';
 import { Router } from '@angular/router';
 import { ReportsActions } from '../store/reports.actions';
 import { selectReportsError, selectReportsList, selectReportsStatus } from '../store/reports.selectors';
+import { StateMessageComponent } from '../../../shared/components/state-message/state-message.component';
 
 @Component({
   selector: 'app-report-queue',
   standalone: true,
-  imports: [DatePipe],
+  imports: [DatePipe, StateMessageComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h1 class="mb-3 text-base font-medium text-gray-100">Reports</h1>
-
-    @if (status() === 'loading') {
-      <p class="text-xs text-gray-500">Loading...</p>
-    } @else if (status() === 'error') {
-      <p class="text-xs text-red-400">{{ error() }}</p>
-    } @else if (reports().length === 0) {
-      <p class="text-xs text-gray-500">No reports found.</p>
-    } @else {
-      <table class="w-full text-xs">
-        <thead>
-          <tr class="border-b border-(--color-surface-700) text-left text-gray-500">
-            <th class="py-2 font-normal">Category</th>
-            <th class="font-normal">Reporter</th>
-            <th class="font-normal">Accused</th>
-            <th class="font-normal">Status</th>
-            <th class="font-normal">Submitted</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (report of reports(); track report.id) {
-            <tr class="border-b border-(--color-surface-800)">
-              <td class="py-2 text-gray-100">
-                {{ report.category }}
-                @if (report.isSafeguarding) {
-                  <span class="badge ml-1 bg-red-100 text-red-700">Safeguarding</span>
+    <div class="fade-in space-y-5">
+      @if (status() === 'loading') {
+        <p class="text-xs text-[var(--muted-foreground)]">Loading...</p>
+      } @else if (status() === 'error') {
+        <app-state-message
+          variant="error"
+          title="Couldn't load reports"
+          message="The request failed unexpectedly. Check your connection and try again."
+          [detail]="error()"
+          (retry)="reload()"
+        />
+      } @else if (reports().length === 0) {
+        <app-state-message
+          variant="empty"
+          title="No reports found"
+          message="Incident reports will appear here as they're submitted."
+        />
+      } @else {
+        <div class="surface-card overflow-hidden rounded-xl">
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[640px] border-collapse text-left text-xs">
+              <thead>
+                <tr class="table-head-row">
+                  <th class="px-5 py-3">Category</th>
+                  <th class="px-5 py-3">Reporter</th>
+                  <th class="px-5 py-3">Accused</th>
+                  <th class="px-5 py-3">Status</th>
+                  <th class="px-5 py-3">Submitted</th>
+                  <th class="px-5 py-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (report of reports(); track report.id) {
+                  <tr class="table-row">
+                    <td class="px-5 py-3.5 font-medium text-[var(--foreground)]">
+                      {{ report.category }}
+                      @if (report.isSafeguarding) {
+                        <span class="badge badge-error ml-1.5">Safeguarding</span>
+                      }
+                    </td>
+                    <td class="px-5 py-3.5 text-[var(--foreground)]">{{ report.reporterName }}</td>
+                    <td class="px-5 py-3.5 text-[var(--foreground)]">{{ report.accusedName }}</td>
+                    <td class="px-5 py-3.5">
+                      <span class="badge" [class]="statusClass(report.status)">{{ report.status }}</span>
+                    </td>
+                    <td class="px-5 py-3.5 text-[var(--muted-foreground)]">{{ report.createdAt | date: 'd MMM' }}</td>
+                    <td class="px-5 py-3.5 text-right">
+                      <button
+                        type="button"
+                        (click)="viewReport(report.id)"
+                        class="btn-secondary focus-ring rounded-md px-2.5 py-1 text-xs font-medium"
+                      >
+                        Review
+                      </button>
+                    </td>
+                  </tr>
                 }
-              </td>
-              <td class="text-gray-100">{{ report.reporterName }}</td>
-              <td class="text-gray-100">{{ report.accusedName }}</td>
-              <td><span class="badge" [class]="statusClass(report.status)">{{ report.status }}</span></td>
-              <td class="text-gray-500">{{ report.createdAt | date: 'd MMM' }}</td>
-              <td><button (click)="viewReport(report.id)" class="text-(--color-brand-600)">Review</button></td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+    </div>
   `,
 })
 export class ReportQueueComponent implements OnInit {
@@ -64,17 +89,21 @@ export class ReportQueueComponent implements OnInit {
     this.store.dispatch(ReportsActions.loadReports());
   }
 
+  reload(): void {
+    this.store.dispatch(ReportsActions.loadReports());
+  }
+
   viewReport(id: string): void {
     this.router.navigate(['/reports', id]);
   }
 
   statusClass(status: string): string {
     const map: Record<string, string> = {
-      OPEN: 'bg-amber-100 text-amber-700',
-      UNDER_REVIEW: 'bg-blue-100 text-blue-700',
-      RESOLVED: 'bg-green-100 text-green-700',
-      ESCALATED: 'bg-red-100 text-red-700',
+      OPEN: 'badge-warning',
+      UNDER_REVIEW: 'badge-primary',
+      RESOLVED: 'badge-success',
+      ESCALATED: 'badge-error',
     };
-    return map[status] ?? '';
+    return map[status] ?? 'badge-neutral';
   }
 }

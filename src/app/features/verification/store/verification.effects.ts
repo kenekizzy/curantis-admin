@@ -23,6 +23,7 @@ export class VerificationEffects {
     ),
   );
 
+  // Submits an approve/reject/request_docs decision for one submission.
   review$ = createEffect(() =>
     this.actions$.pipe(
       ofType(VerificationActions.review),
@@ -35,6 +36,9 @@ export class VerificationEffects {
     ),
   );
 
+  // Refetches the whole queue after any decision (deliberately, not an
+  // optimistic local removal) — the queue is low-volume, so a full refetch
+  // costs little and avoids drifting out of sync with another admin's review.
   reviewSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(VerificationActions.reviewSuccess),

@@ -16,32 +16,40 @@ import { ChatService } from '../services/chat.service';
   imports: [FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="flex h-[480px] flex-col rounded-(--radius-card) border border-(--color-surface-700) bg-(--color-surface-800)">
-      <div class="flex-1 space-y-1.5 overflow-y-auto p-3">
+    <div class="surface-card fade-in flex h-[520px] flex-col overflow-hidden rounded-xl">
+      <div class="flex-1 space-y-2 overflow-y-auto p-4">
         @for (msg of messages(); track msg.id) {
           <div
-            class="max-w-[70%] rounded-lg px-2.5 py-1.5 text-xs"
-            [class]="isOwnMessage(msg.senderId) ? 'ml-auto bg-(--color-brand-600) text-white' : 'bg-(--color-surface-700) text-gray-100'"
+            class="max-w-[72%] rounded-xl px-3.5 py-2 text-xs leading-relaxed"
+            [class]="
+              isOwnMessage(msg.senderId)
+                ? 'ml-auto bg-[var(--primary)] text-[var(--primary-foreground)]'
+                : 'surface-subtle text-[var(--foreground)]'
+            "
           >
-            @if (msg.text) { {{ msg.text }} }
+            @if (msg.text) {
+              {{ msg.text }}
+            }
             @if (msg.fileUrl) {
-              <img [src]="msg.fileUrl" alt="Chat attachment" class="max-h-32 rounded" />
+              <img [src]="msg.fileUrl" alt="Chat attachment" class="max-h-36 rounded-lg" />
             }
             @if (msg.status === 'sending') {
-              <span class="ml-1 text-[10px] opacity-70">sending…</span>
+              <span class="ml-1.5 text-[10px] opacity-75">sending…</span>
             }
           </div>
         }
         @if (typingUsers().length) {
-          <p class="text-[11px] italic text-gray-500">Typing...</p>
+          <p class="text-xs italic text-[var(--muted-foreground)]">Typing...</p>
         }
       </div>
 
-      <div class="flex gap-1.5 border-t border-(--color-surface-700) p-2">
+      <div class="flex items-center gap-2 border-t border-[var(--border)] bg-[var(--content)]/40 p-3">
         <input #fileInput type="file" (change)="onFileSelected($event)" class="hidden" />
         <button
+          type="button"
           (click)="fileInput.click()"
-          class="rounded-md border border-(--color-surface-600) px-2 text-xs text-gray-300"
+          title="Attach file"
+          class="btn-secondary focus-ring flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs"
         >
           📎
         </button>
@@ -50,9 +58,15 @@ import { ChatService } from '../services/chat.service';
           (input)="onTyping()"
           (keydown.enter)="send()"
           placeholder="Reply as support agent..."
-          class="flex-1 rounded-md border border-(--color-surface-600) bg-(--color-surface-900) px-2.5 py-1.5 text-xs text-gray-100"
+          class="input-field h-9 flex-1 rounded-lg px-3 text-xs"
         />
-        <button (click)="send()" class="rounded-md bg-(--color-brand-600) px-3 py-1.5 text-xs text-white">Send</button>
+        <button
+          type="button"
+          (click)="send()"
+          class="btn-primary focus-ring h-9 rounded-lg px-4 text-xs font-semibold"
+        >
+          Send
+        </button>
       </div>
     </div>
   `,
