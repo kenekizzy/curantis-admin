@@ -38,7 +38,7 @@ testem.log
 /typings
 
 #Context
-/context
+# /context
 
 #Environments
 /src/environments

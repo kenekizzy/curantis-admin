@@ -23,8 +23,11 @@
     "@ngrx/store": "^18.1.1",
     "@ngrx/store-devtools": "^18.1.1",
     "@tailwindcss/postcss": "^4.3.2",
+    "echarts": "^6.1.0",
+    "ngx-echarts": "^22.0.0",
     "postcss": "^8.5.16",
     "rxjs": "~7.8.0",
+    "socket.io-client": "^4.8.3",
     "tailwindcss": "^4.3.2",
     "tslib": "^2.3.0",
     "zone.js": "~0.14.3"
